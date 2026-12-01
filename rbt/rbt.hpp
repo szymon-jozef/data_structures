@@ -71,6 +71,42 @@ class Rbt {
     return std::max(std::max(h_left, h_right), current_height);
   }
 
+  void left_rotate(Node *x) {
+    Node *y  = x->right;
+    x->right = y->left;
+
+    if (y->left != nullptr) y->left->parent = x;
+
+    y->parent = x->parent;
+
+    if (x->parent == nullptr) root = y;
+    else if (x == x->parent->left)
+      x->parent->left = y;
+    else
+      x->parent->right = y;
+
+    y->left   = x;
+    x->parent = y;
+  }
+
+  void right_rotate(Node *x) {
+    Node *y = x->left;
+    x->left = y->right;
+
+    if (y->right != nullptr) y->right->parent = x;
+
+    y->parent = x->parent;
+
+    if (x->parent == nullptr) root = y;
+    else if (x == x->parent->left)
+      x->parent->left = y;
+    else
+      x->parent->right = y;
+
+    y->right  = x;
+    x->parent = y;
+  }
+
   size_t count_height() const {
     if (!root) return 0;
 
