@@ -16,11 +16,11 @@ AlignTrailingComments:
   OverEmptyLines: 2
 
 AllowShortCaseLabelsOnASingleLine: true
-AllowShortIfStatementsOnASingleLine: Always
+AllowShortIfStatementsOnASingleLine: Never
 AlignConsecutiveShortCaseStatements:
   Enabled: true
   AcrossEmptyLines: true
   AcrossComments: true
-  AlignCaseColons: false
+  AlignCaseColons: true
 
 

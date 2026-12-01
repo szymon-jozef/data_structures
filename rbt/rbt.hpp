@@ -17,8 +17,8 @@ enum class Color { Black, Red };
 const static std::string color_to_string(Color c) {
   switch (c) {
   case Color::Black: return "Black"; break;
-  case Color::Red:   return "Red"; break;
-  default:           return "Unknown"; break;
+  case Color::Red  : return "Red"; break;
+  default          : return "Unknown"; break;
   }
 }
 
@@ -64,7 +64,8 @@ class Rbt {
   size_t current_node_index = 0;
 
   size_t count_height_helper(Node *node, size_t current_height) const {
-    if (!node) return 0;
+    if (!node)
+      return 0;
 
     const size_t h_left  = count_height_helper(node->left, current_height + 1);
     const size_t h_right = count_height_helper(node->right, current_height + 1);
@@ -75,11 +76,13 @@ class Rbt {
     Node *y  = x->right;
     x->right = y->left;
 
-    if (y->left != nullptr) y->left->parent = x;
+    if (y->left != nullptr)
+      y->left->parent = x;
 
     y->parent = x->parent;
 
-    if (x->parent == nullptr) root = y;
+    if (x->parent == nullptr)
+      root = y;
     else if (x == x->parent->left)
       x->parent->left = y;
     else
@@ -93,11 +96,13 @@ class Rbt {
     Node *y = x->left;
     x->left = y->right;
 
-    if (y->right != nullptr) y->right->parent = x;
+    if (y->right != nullptr)
+      y->right->parent = x;
 
     y->parent = x->parent;
 
-    if (x->parent == nullptr) root = y;
+    if (x->parent == nullptr)
+      root = y;
     else if (x == x->parent->left)
       x->parent->left = y;
     else
@@ -108,7 +113,8 @@ class Rbt {
   }
 
   size_t count_height() const {
-    if (!root) return 0;
+    if (!root)
+      return 0;
 
     return count_height_helper(root, 0);
   }
@@ -160,7 +166,8 @@ class Rbt {
       s << ')';
       break;
     case TraverseOrder::Inorder:
-      if (!node) return;
+      if (!node)
+        return;
 
       to_string_helper(node->left, s, order);
       s << unwrap(node->data) << '{' << node->index << '}';
@@ -168,7 +175,8 @@ class Rbt {
       to_string_helper(node->right, s, order);
       break;
     case TraverseOrder::Postorder:
-      if (!node) return;
+      if (!node)
+        return;
 
       to_string_helper(node->left, s, order);
       to_string_helper(node->right, s, order);
@@ -179,32 +187,39 @@ class Rbt {
   }
 
   Node *search_helper(Node *node, const T &data) const {
-    if (!node) return nullptr;
-    if (lt(node->data, data)) return search_helper(node->right, data);
-    if (lt(data, node->data)) return search_helper(node->left, data);
+    if (!node)
+      return nullptr;
+    if (lt(node->data, data))
+      return search_helper(node->right, data);
+    if (lt(data, node->data))
+      return search_helper(node->left, data);
 
     return node;
   }
 
   /// @brief Replaces one subtree as a child of its parent with another subtree
   void transplant(Node *to_replace, Node *replacement) {
-    if (to_replace == root) root = replacement;
+    if (to_replace == root)
+      root = replacement;
     else if (to_replace == to_replace->parent->left)
       to_replace->parent->left = replacement;
     else if (to_replace == to_replace->parent->right)
       to_replace->parent->right = replacement;
 
-    if (replacement != nullptr) replacement->parent = to_replace->parent;
+    if (replacement != nullptr)
+      replacement->parent = to_replace->parent;
   }
 
   static Node *find_minimum(Node *node) {
-    if (node->left == nullptr) return node;
+    if (node->left == nullptr)
+      return node;
     else
       return find_minimum(node->left);
   }
 
   static Node *find_maximum(Node *node) {
-    if (node->right == nullptr) return node;
+    if (node->right == nullptr)
+      return node;
     else
       return find_maximum(node->right);
   }
@@ -303,13 +318,15 @@ public:
   }
 
   std::optional<T> get_max() const {
-    if (root) return find_maximum(root)->data;
+    if (root)
+      return find_maximum(root)->data;
     else
       return std::nullopt;
   }
 
   std::optional<T> get_min() const {
-    if (root) return find_minimum(root)->data;
+    if (root)
+      return find_minimum(root)->data;
     else
       return std::nullopt;
   }
