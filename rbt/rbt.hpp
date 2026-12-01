@@ -14,6 +14,14 @@ namespace rbt {
 enum class TraverseOrder { Inorder, Preorder, Postorder };
 enum class Color { Black, Red };
 
+const static std::string color_to_string(Color c) {
+  switch (c) {
+  case Color::Black: return "Black"; break;
+  case Color::Red:   return "Red"; break;
+  default:           return "Unknown"; break;
+  }
+}
+
 template <typename T>
   requires Comparable<T> && Printable<T>
 class Rbt {
@@ -29,12 +37,12 @@ class Rbt {
   static bool lt(const T &a, const T &b) { return unwrap(a) < unwrap(b); }
 
   struct Node {
-    T data;
-    Node *parent;
-    Node *left;
-    Node *right;
+    T      data;
+    Node  *parent;
+    Node  *left;
+    Node  *right;
     size_t index;
-    Color color;
+    Color  color;
 
     Node(T data, size_t index)
         : data(std::move(data)), parent(nullptr), left(nullptr), right(nullptr),
@@ -42,7 +50,8 @@ class Rbt {
 
     friend std::ostream &operator<<(std::ostream &os, const Node &n) {
       os << '[' << unwrap(n.data) << "{" << n.index << "}"
-         << "| Color: " << n.color << "| Parent: " << (n.parent ? "Y" : "N")
+         << "| Color: " << color_to_string(n.color)
+         << "| Parent: " << (n.parent ? "Y" : "N")
          << "| Left: " << (n.left ? "Y" : "N")
          << "| Right: " << (n.right ? "Y" : "N") << ']';
 
@@ -50,22 +59,20 @@ class Rbt {
     }
   };
 
-  Node *root = nullptr;
-  size_t size = 0;
+  Node  *root               = nullptr;
+  size_t size               = 0;
   size_t current_node_index = 0;
 
   size_t count_height_helper(Node *node, size_t current_height) const {
-    if (!node)
-      return 0;
+    if (!node) return 0;
 
-    const size_t h_left = count_height_helper(node->left, current_height + 1);
+    const size_t h_left  = count_height_helper(node->left, current_height + 1);
     const size_t h_right = count_height_helper(node->right, current_height + 1);
     return std::max(std::max(h_left, h_right), current_height);
   }
 
   size_t count_height() const {
-    if (!root)
-      return 0;
+    if (!root) return 0;
 
     return count_height_helper(root, 0);
   }
@@ -78,9 +85,9 @@ class Rbt {
         return insert_helper(node->left, data);
       }
 
-      Node *new_node = new Node(data, current_node_index++);
+      Node *new_node   = new Node(data, current_node_index++);
       new_node->parent = node;
-      node->left = new_node;
+      node->left       = new_node;
       size++;
       return true;
     }
@@ -90,9 +97,9 @@ class Rbt {
         return insert_helper(node->right, data);
       }
 
-      Node *new_node = new Node(data, current_node_index++);
+      Node *new_node   = new Node(data, current_node_index++);
       new_node->parent = node;
-      node->right = new_node;
+      node->right      = new_node;
       size++;
       return true;
     }
@@ -117,9 +124,7 @@ class Rbt {
       s << ')';
       break;
     case TraverseOrder::Inorder:
-      if (!node) {
-        return;
-      }
+      if (!node) return;
 
       to_string_helper(node->left, s, order);
       s << unwrap(node->data) << '{' << node->index << '}';
@@ -127,9 +132,7 @@ class Rbt {
       to_string_helper(node->right, s, order);
       break;
     case TraverseOrder::Postorder:
-      if (!node) {
-        return;
-      }
+      if (!node) return;
 
       to_string_helper(node->left, s, order);
       to_string_helper(node->right, s, order);
@@ -140,50 +143,34 @@ class Rbt {
   }
 
   Node *search_helper(Node *node, const T &data) const {
-    if (!node) {
-      return nullptr;
-    }
-
-    if (lt(node->data, data)) {
-      return search_helper(node->right, data);
-    }
-
-    if (lt(data, node->data)) {
-      return search_helper(node->left, data);
-    }
+    if (!node) return nullptr;
+    if (lt(node->data, data)) return search_helper(node->right, data);
+    if (lt(data, node->data)) return search_helper(node->left, data);
 
     return node;
   }
 
   /// @brief Replaces one subtree as a child of its parent with another subtree
   void transplant(Node *to_replace, Node *replacement) {
-    if (to_replace == root) {
-      root = replacement;
-    } else if (to_replace == to_replace->parent->left) {
+    if (to_replace == root) root = replacement;
+    else if (to_replace == to_replace->parent->left)
       to_replace->parent->left = replacement;
-    } else if (to_replace == to_replace->parent->right) {
+    else if (to_replace == to_replace->parent->right)
       to_replace->parent->right = replacement;
-    }
 
-    if (replacement != nullptr) {
-      replacement->parent = to_replace->parent;
-    }
+    if (replacement != nullptr) replacement->parent = to_replace->parent;
   }
 
   static Node *find_minimum(Node *node) {
-    if (node->left == nullptr) {
-      return node;
-    } else {
+    if (node->left == nullptr) return node;
+    else
       return find_minimum(node->left);
-    }
   }
 
   static Node *find_maximum(Node *node) {
-    if (node->right == nullptr) {
-      return node;
-    } else {
+    if (node->right == nullptr) return node;
+    else
       return find_maximum(node->right);
-    }
   }
 
   void remove_node(Node *node, bool should_free = false) {
@@ -196,9 +183,9 @@ class Rbt {
   }
 
 public:
-  Rbt() = default;
+  Rbt()                          = default;
 
-  Rbt(const Rbt &bst) = delete;
+  Rbt(const Rbt &bst)            = delete;
   Rbt &operator=(const Rbt &bst) = delete;
 
   ~Rbt() { clear(); }
@@ -208,7 +195,7 @@ public:
   bool insert(const T &data) {
     if (is_empty()) {
       Node *new_node = new Node(data, current_node_index++);
-      root = new_node;
+      root           = new_node;
       size++;
       return true;
     }
@@ -242,12 +229,12 @@ public:
       Node *min = find_minimum(node->right);
       if (min->parent != node) {
         transplant(min, min->right);
-        min->right = node->right;
+        min->right         = node->right;
         min->right->parent = min;
       }
 
       transplant(node, min);
-      min->left = node->left;
+      min->left         = node->left;
       min->left->parent = min;
 
       remove_node(node, free_memory);
@@ -261,7 +248,7 @@ public:
       remove(root, free_memory);
     }
     current_node_index = 0;
-    size = 0;
+    size               = 0;
   }
 
   bool is_empty() const { return !root; }
@@ -269,7 +256,7 @@ public:
   /// @brief Return the tree height
   size_t get_height() const { return count_height(); }
   /// @brief Return the tree size (amount of nodes)
-  size_t get_size() const { return size; }
+  size_t      get_size() const { return size; }
 
   std::string to_string(const TraverseOrder &traverse_order) const {
     std::stringstream s;
@@ -280,15 +267,13 @@ public:
   }
 
   std::optional<T> get_max() const {
-    if (root)
-      return find_maximum(root)->data;
+    if (root) return find_maximum(root)->data;
     else
       return std::nullopt;
   }
 
   std::optional<T> get_min() const {
-    if (root)
-      return find_minimum(root)->data;
+    if (root) return find_minimum(root)->data;
     else
       return std::nullopt;
   }
