@@ -59,6 +59,10 @@ class Rbt {
     }
   };
 
+  const static Color color_of_node(const Node *n) {
+    return n ? n->color : Color::Black;
+  }
+
   Node  *root               = nullptr;
   size_t size               = 0;
   size_t current_node_index = 0;
@@ -117,36 +121,6 @@ class Rbt {
       return 0;
 
     return count_height_helper(root, 0);
-  }
-
-  bool insert_helper(Node *node, const T &data) {
-    const T node_data = node->data;
-
-    if (lt(data, node_data)) {
-      if (node->left) {
-        return insert_helper(node->left, data);
-      }
-
-      Node *new_node   = new Node(data, current_node_index++);
-      new_node->parent = node;
-      node->left       = new_node;
-      size++;
-      return true;
-    }
-
-    if (lt(node_data, data)) {
-      if (node->right) {
-        return insert_helper(node->right, data);
-      }
-
-      Node *new_node   = new Node(data, current_node_index++);
-      new_node->parent = node;
-      node->right      = new_node;
-      size++;
-      return true;
-    }
-
-    return false;
   }
 
   void to_string_helper(Node *node, std::stringstream &s,
@@ -233,6 +207,54 @@ class Rbt {
     delete node;
   }
 
+  void insert_fixup(Node *z) {
+    while (z->parent != nullptr && z->parent->color == Color::Red) {
+      Node *p = z->parent;
+      Node *g = p->parent;
+
+      if (p == g->left) {
+        Node *y = g->right;
+
+        if (color_of_node(y) == Color::Red) {
+          p->color = Color::Black;
+          y->color = Color::Black;
+          g->color = Color::Red;
+          z        = g;
+        } else {
+          if (z == p->right) {
+            z = p;
+            left_rotate(z);
+            p = z->parent;
+            g = p->parent;
+          }
+          p->color = Color::Black;
+          g->color = Color::Red;
+          right_rotate(g);
+        }
+      } else {
+        Node *y = g->left;
+
+        if (color_of_node(y) == Color::Red) {
+          p->color = Color::Black;
+          y->color = Color::Black;
+          g->color = Color::Red;
+          z        = g;
+        } else {
+          if (z == p->left) {
+            z = p;
+            right_rotate(z);
+            p = z->parent;
+            g = p->parent;
+          }
+          p->color = Color::Black;
+          g->color = Color::Red;
+          left_rotate(g);
+        }
+      }
+    }
+    root->color = Color::Black;
+  }
+
 public:
   Rbt()                          = default;
 
@@ -241,17 +263,31 @@ public:
 
   ~Rbt() { clear(); }
 
-  /// @brief Insert data into binary search tree
-  /// @return `true` on success, `false` if `data` is a duplicate
-  bool insert(const T &data) {
-    if (is_empty()) {
-      Node *new_node = new Node(data, current_node_index++);
-      root           = new_node;
-      size++;
-      return true;
+  /// @brief Insert data into red-black search tree
+  void insert(const T &data) {
+    Node *y = nullptr;
+    Node *x = root;
+
+    while (x != nullptr) {
+      y = x;
+      if (data < x->data)
+        x = x->left;
+      else
+        x = x->right;
     }
 
-    return insert_helper(root, data);
+    Node *z   = new Node(data, current_node_index++);
+    z->parent = y;
+    if (y == nullptr)
+      root = z;
+    else if (z->data < y->data)
+      y->left = z;
+    else
+      y->right = z;
+
+    z->color = Color::Red;
+    insert_fixup(z);
+    size++;
   }
 
   /// @brief Search for a node with `data`
