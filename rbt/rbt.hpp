@@ -14,7 +14,7 @@ namespace rbt {
 enum class TraverseOrder { Inorder, Preorder, Postorder };
 enum class Color { Black, Red };
 
-const static std::string color_to_string(Color c) {
+[[maybe_unused]] const static std::string color_to_string(Color c) {
   switch (c) {
   case Color::Black: return "Black"; break;
   case Color::Red  : return "Red"; break;
@@ -41,7 +41,7 @@ class Rbt {
     Node  *parent;
     Node  *left;
     Node  *right;
-    size_t index;
+    size_t index = -1;
     Color  color;
 
     Node(T data, size_t index)
@@ -51,9 +51,10 @@ class Rbt {
     friend std::ostream &operator<<(std::ostream &os, const Node &n) {
       os << '[' << unwrap(n.data) << "{" << n.index << "}"
          << "| Color: " << color_to_string(n.color)
-         << "| Parent: " << (n.parent ? "Y" : "N")
-         << "| Left: " << (n.left ? "Y" : "N")
-         << "| Right: " << (n.right ? "Y" : "N") << ']';
+         << "| Parent: " << (n.parent ? std::to_string(n.parent->index) : "N")
+         << "| Left: " << (n.left ? std::to_string(n.left->index) : "N")
+         << "| Right: " << (n.right ? std::to_string(n.right->index) : "N")
+         << ']';
 
       return os;
     }
@@ -270,7 +271,7 @@ public:
 
     while (x != nullptr) {
       y = x;
-      if (data < x->data)
+      if (lt(data, x->data))
         x = x->left;
       else
         x = x->right;
@@ -280,7 +281,7 @@ public:
     z->parent = y;
     if (y == nullptr)
       root = z;
-    else if (z->data < y->data)
+    else if (lt(z->data, y->data))
       y->left = z;
     else
       y->right = z;
@@ -293,6 +294,9 @@ public:
   /// @brief Search for a node with `data`
   /// @return Pointer to node containing `data`
   Node *search(const T &data) const { return search_helper(root, data); }
+
+private:
+  // removing isn't mentioned in the task description, so we hide it
 
   /// @brief Remove given node
   void remove(Node *node, bool free_memory = false) {
@@ -329,10 +333,14 @@ public:
     }
   }
 
+public:
   /// @brief Remove every node from the tree
   void clear(bool free_memory = false) {
     while (root) {
-      remove(root, free_memory);
+      if constexpr (std::is_pointer_v<T>)
+        remove(root, free_memory);
+      else
+        remove(root);
     }
     current_node_index = 0;
     size               = 0;
@@ -345,7 +353,7 @@ public:
   /// @brief Return the tree size (amount of nodes)
   size_t      get_size() const { return size; }
 
-  std::string to_string(const TraverseOrder &traverse_order) const {
+  std::string to_string_simple(const TraverseOrder &traverse_order) const {
     std::stringstream s;
     s << '[';
     to_string_helper(root, s, traverse_order);
@@ -374,6 +382,42 @@ public:
     s << "Height: " << get_height();
     s << ']';
     return s.str();
+  }
+
+  std::string to_string_full() const {
+    const Node       *curr = root;
+    std::stringstream ss;
+
+    if (!curr)
+      return "NO TREE!";
+
+    ss << "Red black tree\n" << to_string_summary() << '\n';
+    ss << "{\n";
+
+    while (curr) {
+      ss << *curr << '\n';
+
+      if (curr->left) {
+        curr = curr->left;
+        continue;
+      }
+
+      if (curr->right) {
+        curr = curr->right;
+        continue;
+      }
+
+      const Node *prev = curr->parent;
+
+      while (prev && (curr == prev->right || !prev->right)) {
+        curr = prev;
+        prev = prev->parent;
+      }
+
+      curr = prev ? prev->right : nullptr;
+    }
+    ss << '}';
+    return ss.str();
   }
 };
 } // namespace rbt
