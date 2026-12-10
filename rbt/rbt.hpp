@@ -210,46 +210,46 @@ class Rbt {
 
   void insert_fixup(Node *z) {
     while (z->parent != nullptr && z->parent->color == Color::Red) {
-      Node *p = z->parent;
-      Node *g = p->parent;
+      Node *parent      = z->parent;
+      Node *grandparent = parent->parent;
 
-      if (p == g->left) {
-        Node *y = g->right;
+      if (parent == grandparent->left) {
+        Node *uncle = grandparent->right;
 
-        if (color_of_node(y) == Color::Red) {
-          p->color = Color::Black;
-          y->color = Color::Black;
-          g->color = Color::Red;
-          z        = g;
+        if (color_of_node(uncle) == Color::Red) {
+          parent->color      = Color::Black;
+          uncle->color       = Color::Black;
+          grandparent->color = Color::Red;
+          z                  = grandparent;
         } else {
-          if (z == p->right) {
-            z = p;
+          if (z == parent->right) {
+            z = parent;
             left_rotate(z);
-            p = z->parent;
-            g = p->parent;
+            parent      = z->parent;
+            grandparent = parent->parent;
           }
-          p->color = Color::Black;
-          g->color = Color::Red;
-          right_rotate(g);
+          parent->color      = Color::Black;
+          grandparent->color = Color::Red;
+          right_rotate(grandparent);
         }
       } else {
-        Node *y = g->left;
+        Node *uncle = grandparent->left;
 
-        if (color_of_node(y) == Color::Red) {
-          p->color = Color::Black;
-          y->color = Color::Black;
-          g->color = Color::Red;
-          z        = g;
+        if (color_of_node(uncle) == Color::Red) {
+          parent->color      = Color::Black;
+          uncle->color       = Color::Black;
+          grandparent->color = Color::Red;
+          z                  = grandparent;
         } else {
-          if (z == p->left) {
-            z = p;
+          if (z == parent->left) {
+            z = parent;
             right_rotate(z);
-            p = z->parent;
-            g = p->parent;
+            parent      = z->parent;
+            grandparent = parent->parent;
           }
-          p->color = Color::Black;
-          g->color = Color::Red;
-          left_rotate(g);
+          parent->color      = Color::Black;
+          grandparent->color = Color::Red;
+          left_rotate(grandparent);
         }
       }
     }
