@@ -9,9 +9,9 @@ static const size_t INITIAL_CAPACITY = 8;
 template <typename T>
   requires Comparable<T> && Printable<T>
 class DynamicArray {
-  size_t capacity = INITIAL_CAPACITY;
-  size_t size;
-  T *arr;
+  size_t      capacity = INITIAL_CAPACITY;
+  size_t      size;
+  T          *arr;
 
   const float MULTIPLIER = 2;
 
@@ -39,7 +39,7 @@ class DynamicArray {
 public:
   DynamicArray() : size(0), arr(new T[capacity]) {}
 
-  DynamicArray(const DynamicArray &) = delete;
+  DynamicArray(const DynamicArray &)            = delete;
   DynamicArray &operator=(const DynamicArray &) = delete;
 
   ~DynamicArray() { delete[] arr; }
@@ -58,6 +58,8 @@ public:
     arr[size++] = data;
     return is_realloc;
   }
+
+  void pop_back() { size--; }
 
   /// @brief Reserve given amount of memory
   /// @param amount Number of elements you will probably need
@@ -149,7 +151,7 @@ public:
 
     capacity = INITIAL_CAPACITY;
     delete[] arr;
-    arr = new T[capacity];
+    arr  = new T[capacity];
     size = 0;
   }
 
