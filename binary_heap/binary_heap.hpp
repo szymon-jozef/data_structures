@@ -30,11 +30,11 @@ class BinaryHeapMax {
 
     if (left_child < arr.get_size() &&
         unwrap(arr[biggest]) < unwrap(arr[left_child]))
-      biggest = right_child;
+      biggest = left_child;
 
     if (right_child < arr.get_size() &&
         unwrap(arr[biggest]) < unwrap(arr[left_child]))
-      biggest = left_child;
+      biggest = right_child;
 
     if (biggest != index) {
       std::swap(arr[index], arr[biggest]);

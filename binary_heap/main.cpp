@@ -1,5 +1,7 @@
 #include "binary_heap.hpp"
 #include <cassert>
+#include <chrono>
+#include <cmath>
 #include <print>
 
 void simple_test() {
@@ -50,6 +52,52 @@ void struct_test() {
   heap.free(true);
 }
 
+using good_clock = std::chrono::high_resolution_clock;
+using fp_time    = std::chrono::duration<double, std::micro>;
+
+void time_test() {
+  srand(time(nullptr));
+
+  const size_t MAX_ORDER = 7;
+
+  std::println("\n\n=== Time Test ===\n\n");
+
+  for (size_t o = 1; o <= MAX_ORDER; o++) {
+    BinaryHeapMax<int> heap;
+    std::println("\nCurrent order: {}\n", o);
+    const size_t n  = std::pow(10, o);
+
+    const auto   t1 = good_clock::now();
+    for (size_t i = 0; i < n; i++) {
+      heap.push(rand() % 10001);
+    }
+    const auto t2        = good_clock::now();
+    const auto time_diff = t2 - t1;
+
+    std::println("== Insertion ==");
+    std::println("\t- Heap: {}", heap.to_string_summary());
+    std::println("\t- Total operation time: {}", time_diff);
+    std::println("\t- Avg push time: {}", time_diff / n);
+
+    const auto t3 = good_clock::now();
+    for (size_t i = 0; i < n; i++) {
+      auto biggest = heap.peek();
+
+      if (biggest) {
+        heap.pop();
+      }
+    }
+
+    const auto t4         = good_clock::now();
+    const auto time_diff2 = t4 - t3;
+    std::println("== Deletetion ==");
+    std::println("\t- Heap: {}", heap.to_string_summary());
+    std::println("\t- Total deletion time: {}", time_diff2);
+    std::println("\t- Avg deletion time: {}", time_diff2 / n);
+    heap.free();
+  }
+}
+
 int main(int argc, char **argv) {
   if (argc != 2) {
     std::println("Usage: [cmd] [test_type]");
@@ -63,6 +111,9 @@ int main(int argc, char **argv) {
     return 0;
   } else if (arg == "struct") {
     struct_test();
+    return 0;
+  } else if (arg == "time") {
+    time_test();
     return 0;
   } else {
     std::println("Unrecognized test type.");
